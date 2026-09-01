@@ -7,27 +7,34 @@ def get_coordinates(city):
 
     url = "https://geocoding-api.open-meteo.com/v1/search"
 
-    params = {"name": city, "count": 1, "language": "ja"}
+    params = {
+        "name": city,
+        "count": 1,
+        "language": "en",
+    }
 
     try:
         response = requests.get(url, params=params, timeout=10)
         response.raise_for_status()
+
     except requests.exceptions.RequestException:
-        print("データの取得に失敗しました")
+        print("Failed to retrieve data.")
         sys.exit()
 
     data = response.json()
 
     if "results" not in data:
-        print("都市が見つかりません")
+        print("City not found.")
         sys.exit()
 
     latitude = data["results"][0]["latitude"]
     longitude = data["results"][0]["longitude"]
+
     return latitude, longitude
 
 
 def get_weather(latitude, longitude):
+
     weather_url = "https://api.open-meteo.com/v1/forecast"
 
     weather_params = {
@@ -38,36 +45,60 @@ def get_weather(latitude, longitude):
     }
 
     try:
-        weather_response = requests.get(weather_url, params=weather_params, timeout=10)
+        weather_response = requests.get(
+            weather_url,
+            params=weather_params,
+            timeout=10,
+        )
         weather_response.raise_for_status()
+
     except requests.exceptions.RequestException:
-        print("データの取得に失敗しました")
+        print("Failed to retrieve weather data.")
         sys.exit()
+
     weather_data = weather_response.json()
+
     return weather_data
 
 
 def make_weather_list(weather_data):
+
     weather_lis = []
+
     for i in range(len(weather_data["daily"]["time"])):
+
         date = weather_data["daily"]["time"][i]
         max_temperature = weather_data["daily"]["temperature_2m_max"][i]
         min_temperature = weather_data["daily"]["temperature_2m_min"][i]
         precipitation = weather_data["daily"]["precipitation_sum"][i]
+
         weather_dic = {
             "date": date,
             "max_temperature": max_temperature,
             "min_temperature": min_temperature,
             "precipitation": precipitation,
         }
+
         weather_lis.append(weather_dic)
+
     return weather_lis
 
 
 def save_weather(weather_lis):
+
     with open("weather.csv", "w", encoding="utf-8", newline="") as file:
+
         writer = csv.writer(file)
-        writer.writerow(["Date", "Max_Temperature", "Min_Temperature", "Precipitation"])
+
+        writer.writerow(
+            [
+                "Date",
+                "Max_Temperature",
+                "Min_Temperature",
+                "Precipitation",
+            ]
+        )
+
         for weather in weather_lis:
             writer.writerow(
                 [
@@ -80,8 +111,11 @@ def save_weather(weather_lis):
 
 
 def analyze_weather(weather_lis):
+
     max_temperature_lis = []
+
     for i in range(len(weather_lis)):
+
         max_temperature_factor = weather_lis[i]["max_temperature"]
         max_temperature_lis.append(max_temperature_factor)
 
@@ -90,11 +124,14 @@ def analyze_weather(weather_lis):
     highest_temperature = max(max_temperature_lis)
 
     for weather in weather_lis:
+
         if weather["max_temperature"] == highest_temperature:
             highest_temperature_date = weather["date"]
 
     rainydays = 0
+
     for weather in weather_lis:
+
         if weather["precipitation"] >= 1:
             rainydays = rainydays + 1
 
@@ -107,11 +144,21 @@ def analyze_weather(weather_lis):
 
 
 def save_summary(
-    max_temperature_average, highest_temperature_date, highest_temperature, rainydays
+    max_temperature_average,
+    highest_temperature_date,
+    highest_temperature,
+    rainydays,
 ):
 
-    with open("weather_summary.csv", "w", encoding="utf-8", newline="") as file:
+    with open(
+        "weather_summary.csv",
+        "w",
+        encoding="utf-8",
+        newline="",
+    ) as file:
+
         writer = csv.writer(file)
+
         writer.writerow(
             [
                 "Average_Max_Temperature",
@@ -120,6 +167,7 @@ def save_summary(
                 "Rainy_Days",
             ]
         )
+
         writer.writerow(
             [
                 round(max_temperature_average, 1),
@@ -128,9 +176,10 @@ def save_summary(
                 rainydays,
             ]
         )
+    
 
+city = input("Enter a city name: ")
 
-city = input("都市名を入力してください: ")
 latitude, longitude = get_coordinates(city)
 
 weather_data = get_weather(latitude, longitude)
@@ -139,14 +188,23 @@ weather_lis = make_weather_list(weather_data)
 
 save_weather(weather_lis)
 
-max_temperature_average, highest_temperature_date, highest_temperature, rainydays = (
-    analyze_weather(weather_lis)
-)
+(
+    max_temperature_average,
+    highest_temperature_date,
+    highest_temperature,
+    rainydays,
+) = analyze_weather(weather_lis)
 
 save_summary(
-    max_temperature_average, highest_temperature_date, highest_temperature, rainydays
+    max_temperature_average,
+    highest_temperature_date,
+    highest_temperature,
+    rainydays,
 )
 
 print(
-    f"平均最高気温：{max_temperature_average:.1f}℃\n最大最高気温：{highest_temperature}℃\n最大最高気温の日付：{highest_temperature_date}\n降水量1mm以上の日数：{rainydays}日"
+    f"Average maximum temperature: {max_temperature_average:.1f}°C\n"
+    f"Highest maximum temperature: {highest_temperature}°C\n"
+    f"Date of highest maximum temperature: {highest_temperature_date}\n"
+    f"Days with precipitation of 1 mm or more: {rainydays}"
 )
