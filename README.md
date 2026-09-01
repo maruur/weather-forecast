@@ -1,5 +1,4 @@
-```markdown
-# Weather Forecast Tool
+# Weather Forecast API & Data Analysis Tool
 
 [日本語版はこちら](README_ja.md)
 
@@ -157,4 +156,3 @@ The goal of this project was to build a complete Python workflow for:
 rather than simply retrieving data from an API.
 
 It serves as a practical demonstration of Python API integration and data automation.
-```
