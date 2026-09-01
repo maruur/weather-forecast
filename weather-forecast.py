@@ -67,7 +67,7 @@ def make_weather_list(weather_data):
 def save_weather(weather_lis):
     with open("weather.csv", "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow(["日付","最高気温","最低気温","降水量"])
+        writer.writerow(["Date","Max_Temperature","Min_Temperature","Precipitation"])
         for weather in weather_lis:
             writer.writerow([weather["date"],weather["max_temperature"],weather["min_temperature"],weather["precipitation"]])    
 
@@ -96,7 +96,7 @@ def save_summary(max_temperature_average, highest_temperature_date, highest_temp
 
     with open("weather_summary.csv", "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow(["平均最高気温","最大最高気温日","最大最高気温","雨天日数"])
+        writer.writerow(["Average_Max_Temperature","Highest_Temperature_Date","Highest_Temperature","Rainy_Days"])
         writer.writerow([round(max_temperature_average,1),highest_temperature_date,highest_temperature,rainydays])
     
 
